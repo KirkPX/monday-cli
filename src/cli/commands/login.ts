@@ -17,9 +17,9 @@ import { DEFAULT_ACCOUNT, resolveConfig } from "../../config.js";
 import { ApiError, LoginError } from "../../errors.js";
 import { getMe } from "../../monday-api.js";
 import { runOAuthLogin } from "../../login/oauth.js";
-import { promptSecret } from "../../login/prompt.js";
+import { promptLine, promptSecret } from "../../login/prompt.js";
 import { runBrowserLogin } from "../../login/server.js";
-import { loadSettings } from "../../settings.js";
+import { loadSettings, updateSettings } from "../../settings.js";
 import { reporter } from "../output.js";
 
 export type LoginOpts = {
@@ -128,11 +128,15 @@ async function pasteLogin(account: string): Promise<Verified> {
   return await verify(credential, account);
 }
 
-async function oauthLogin(clientId: string | undefined, account: string): Promise<Verified> {
+async function oauthLogin(savedClientId: string | undefined, account: string): Promise<Verified> {
+  // Someone whose account lets only admins create tokens signs in through the
+  // company's Monday app. Ask for its client ID at a terminal, so one command does it.
+  const askedClientId = savedClientId ? undefined : await askClientId();
+  const clientId = savedClientId || askedClientId;
   if (!clientId) {
     throw new LoginError(
       "No Monday app is set up for this sign-in.",
-      "Create an app in Monday (see docs/auth.md), then run `monday config set oauthClientId <id>`. Or run `monday login --paste` to use a personal API token."
+      "Ask whoever runs your Monday account for the app's client ID, then run `monday config set oauthClientId <id>` and `monday login --oauth`. See docs/auth.md. Or run `monday login --paste` to use a personal API token."
     );
   }
   const store = getCredentialStore();
@@ -153,7 +157,14 @@ async function oauthLogin(clientId: string | undefined, account: string): Promis
     accept: (token) => verify(token, account),
   });
   if (!process.env.MONDAY_CLIENT_SECRET) store.setApiKey(OAUTH_SECRET_ACCOUNT, clientSecret);
+  // Save the ID only once it worked, so a typo is not kept.
+  if (askedClientId) updateSettings({ oauthClientId: askedClientId });
   return verified;
+}
+
+async function askClientId(): Promise<string | undefined> {
+  if (process.stdin.isTTY !== true) return undefined;
+  return (await promptLine("Paste your Monday app's client ID: ")) || undefined;
 }
 
 function oauthClientId(): string | undefined {

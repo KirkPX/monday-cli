@@ -35,6 +35,7 @@ export function loginPage(opts: { nonce: string }): string {
 <div class="card" id="card">
   <h1>Connect Monday</h1>
   <p class="sub">In Monday, open your profile picture, then Developers, then My access tokens, and copy your personal API token. It goes straight to the CLI on this machine and into your OS keychain, never to any other server.</p>
+  <p class="sub">No token there? Your Monday account may let only admins create one. Close this page and run <code>monday login --oauth</code> instead. It signs you in through your company's Monday app, with your own access.</p>
 
   <form id="form">
     <div class="field">

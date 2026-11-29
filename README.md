@@ -45,12 +45,16 @@ profile picture, then **Developers**, then **My access tokens**, and copy it.
 ```bash
 monday login            # opens a local page in your browser, where you paste the token
 monday login --paste    # no browser: SSH, a server, a locked-down desktop
-monday login --oauth    # through a Monday app of your own
+monday login --oauth    # through a Monday app: for accounts where only admins can create tokens
 monday logout
 ```
 
 A personal token can do what you can do in Monday. To limit what the CLI can do, or to
 give it scopes your token lacks, use your own app. [docs/auth.md](docs/auth.md) has the setup.
+
+If Monday shows you no token to copy, your account may let only admins create one. Run
+`monday login --oauth` and ask whoever runs your Monday account for the app's client ID and
+secret. [docs/auth.md](docs/auth.md#when-only-admins-can-create-tokens) explains it.
 
 Running `monday` with no arguments signs you in if you never have, and shows help
 otherwise.

@@ -14,6 +14,29 @@ monday login --paste    # types it at the terminal, with no echo
 
 The CLI checks the token with Monday before it saves it. A personal token has your own access.
 
+## When only admins can create tokens
+
+On many Monday plans, only admins can create a personal API token. Everyone else signs in
+through a Monday app that an admin has installed in the account:
+
+```bash
+monday login --oauth
+```
+
+The CLI asks for the app's client ID and client secret, opens Monday in the browser, and you
+click **Authorize**. Ask whoever runs your Monday account for the ID and secret. The CLI saves
+both, so you enter them once.
+
+The sign-in acts as you. It reaches only the boards and docs you can already reach in Monday,
+and only within the scopes the app asks for. Nobody needs a new role or a bigger plan.
+
+### Setting up the app (an admin, once)
+
+1. Create the app and set its redirect URL and scopes, as in the next section.
+2. In the app, open **Install app** and install it in your account. Until then, only the app's
+   collaborators can sign in through it.
+3. Give people the client ID and secret through your password manager.
+
 ## A Monday app (OAuth)
 
 Use this to choose the token's scopes, for example write access to boards.
@@ -25,7 +48,7 @@ One-time setup in Monday, under **Developers**, then **My Apps**, then your app,
 2. Enable the scopes you need, such as `boards:write`, `docs:write`, `webhooks:write` and the
    `*:read` scopes.
 
-Then give the CLI the app's client ID and sign in:
+Then sign in. The CLI asks for the client ID at a terminal, or you can set it first:
 
 ```bash
 monday config set oauthClientId <client-id>

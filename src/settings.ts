@@ -125,12 +125,12 @@ function writeSettings(value: Record<string, unknown>): void {
   writeFileAtomic({ ...next, ...legacy }, Object.keys(legacy).length > 0);
 }
 
-function writeFileAtomic(value: Record<string, unknown>, holdsSecret: boolean): void {
+function writeFileAtomic(value: Record<string, unknown>, holdsSignIn: boolean): void {
   const path = settingsFilePath();
   const tmp = `${path}.${process.pid}.tmp`;
   try {
     mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(tmp, JSON.stringify(value, null, 2) + "\n", { encoding: "utf-8", mode: holdsSecret ? 0o600 : 0o644 });
+    writeFileSync(tmp, JSON.stringify(value, null, 2) + "\n", { encoding: "utf-8", mode: holdsSignIn ? 0o600 : 0o644 });
     renameSync(tmp, path);
   } catch (error) {
     rmSync(tmp, { force: true });

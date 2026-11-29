@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.5
+
+**Changed**
+
+- `monday login --oauth` asks for the Monday app's client ID when none is saved, and saves it once the sign-in works. Before, it stopped and said to run `monday config set oauthClientId` first. In a pipe it still stops, and now says who to ask.
+- The browser sign-in page, the README and `docs/auth.md` tell people what to do when their Monday account lets only admins create a personal API token: sign in through the company's Monday app with `monday login --oauth`. That sign-in acts as the person, with their own access.
+
 ## 2.0.4
 
 **Fixed**
