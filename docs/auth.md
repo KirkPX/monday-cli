@@ -59,6 +59,16 @@ The CLI asks once for the client secret and keeps it with your token. In CI, set
 `MONDAY_CLIENT_SECRET` instead. If you registered a different port, run
 `monday config set oauthPort <port>`.
 
+Once a client ID is saved, the CLI does not ask for it again. It prints the ID it uses before it
+opens the browser. If Monday answers `invalid_request`, the ID or the secret is wrong. Set the
+right ID, then sign out and in again, which asks for the secret again:
+
+```bash
+monday config set oauthClientId <client-id>
+monday logout
+monday login --oauth
+```
+
 Monday grants whatever scopes are enabled on the app. After you change them, run
 `monday login --force` to get a new token.
 
