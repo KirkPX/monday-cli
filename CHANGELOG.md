@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+**Changed**
+
+- `monday login --oauth` prints the client ID it uses when one is already saved, because it never asks for a saved ID again. When Monday refuses the sign-in (often only `invalid_request`), the message names that client ID, where it came from, and how to change it. Before, a wrong saved ID gave no clue.
+
 ## 2.0.5
 
 **Changed**

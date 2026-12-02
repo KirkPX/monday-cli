@@ -139,6 +139,12 @@ async function oauthLogin(savedClientId: string | undefined, account: string): P
       "Ask whoever runs your Monday account for the app's client ID, then run `monday config set oauthClientId <id>` and `monday login --oauth`. See docs/auth.md. Or run `monday login --paste` to use a personal API token."
     );
   }
+  // A saved ID is never asked for again, so say which one this sign-in uses. A
+  // client ID is not a secret: it travels in the sign-in address in the browser.
+  const source = clientIdSource(askedClientId);
+  if (savedClientId) {
+    console.error(pc.dim(`Using the Monday app client ID ${clientId} (${source}).`));
+  }
   const store = getCredentialStore();
   const known =
     process.env.MONDAY_CLIENT_SECRET ||
@@ -149,17 +155,46 @@ async function oauthLogin(savedClientId: string | undefined, account: string): P
 
   const authBaseUrl = process.env.MONDAY_OAUTH_BASE_URL || DEFAULT_OAUTH_BASE_URL;
   assertSafeEndpoint(authBaseUrl);
-  const verified = await runOAuthLogin<Verified>({
-    clientId,
-    clientSecret,
-    port: loadSettings().oauthPort,
-    authBaseUrl,
-    accept: (token) => verify(token, account),
-  });
+  let verified: Verified;
+  try {
+    verified = await runOAuthLogin<Verified>({
+      clientId,
+      clientSecret,
+      port: loadSettings().oauthPort,
+      authBaseUrl,
+      accept: (token) => verify(token, account),
+    });
+  } catch (error) {
+    if (error instanceof LoginError && error.message.startsWith("Monday refused the sign-in")) {
+      throw new LoginError(error.message, refusedSignInHint(clientId, source));
+    }
+    throw error;
+  }
   if (!process.env.MONDAY_CLIENT_SECRET) store.setApiKey(OAUTH_SECRET_ACCOUNT, clientSecret);
   // Save the ID only once it worked, so a typo is not kept.
   if (askedClientId) updateSettings({ oauthClientId: askedClientId });
   return verified;
+}
+
+function clientIdSource(askedClientId: string | undefined): string {
+  if (askedClientId) return "the one you typed";
+  if (process.env.MONDAY_CLIENT_ID) return "from MONDAY_CLIENT_ID";
+  return "saved in your settings";
+}
+
+/** Monday says only "invalid_request", so name the ID used and how to change it. */
+function refusedSignInHint(clientId: string, source: string): string {
+  const used = `This sign-in used client ID ${clientId} (${source}). Check it, and the client secret, against the company's Monday app.`;
+  if (source === "the one you typed") {
+    return `${used} Nothing was saved. Run \`monday login --oauth\` to try again.`;
+  }
+  if (source === "from MONDAY_CLIENT_ID") {
+    return `${used} To use another, change MONDAY_CLIENT_ID.`;
+  }
+  return (
+    `${used} To change it, run \`monday config set oauthClientId <client-id>\`. ` +
+    "Then run `monday logout` and `monday login --oauth`, which asks for the client secret again."
+  );
 }
 
 async function askClientId(): Promise<string | undefined> {
