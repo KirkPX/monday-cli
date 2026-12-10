@@ -176,7 +176,7 @@ export async function usersInviteCommand(emailArgs: string[], opts: InviteOpts =
   if (toInvite.length === 0) {
     printDryRun(
       dryRunSummary(false, "No one to invite: every address is already in the account."),
-      false,
+      Boolean(opts.dryRun),
       r,
       { counts: counts(0, 0), results: rows }
     );

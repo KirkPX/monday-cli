@@ -198,6 +198,14 @@ describe("users invite: against the fake account", () => {
     expect(fake.calls.some(isInvite)).toBe(false);
   });
 
+  it("a dry run where everyone is already in the account still says it is a dry run", async () => {
+    answer = account([{ id: "5", name: "Ann", email: "ann@example.com", kind: "member", status: "ACTIVE" }]);
+    const { code, stdout } = await runCli(["users", "invite", "ann@example.com", "--dry-run"], { env });
+    expect(code).toBe(0);
+    expect(JSON.parse(stdout)).toMatchObject({ ok: true, dryRun: true, changed: false });
+    expect(fake.calls.some(isInvite)).toBe(false);
+  });
+
   it("an address Monday refuses is listed with its reason, and the run exits 1", async () => {
     answer = account([], { refuse: { "blocked@example.com": "Email domain is not allowed" } });
     const { code, stdout } = await runCli(["users", "invite", "ok@example.com", "blocked@example.com", "--yes"], { env });
