@@ -34,5 +34,5 @@ The `.schema-*.json` dumps are gitignored — they are large and reproducible in
 ## Where the CLI sits
 
 `monday-cli` wraps a deliberately small slice of `public-api.md` — boards, items, activity, docs,
-webhooks. `public-api.md` marks each root field with the command that covers it, or `—` where
+webhooks and inviting users. `public-api.md` marks each root field with the command that covers it, or `—` where
 nothing does. `monday gql` reaches the rest.

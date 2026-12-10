@@ -300,6 +300,20 @@ withWriteOptions(
   await webhooksCommand(action, { ...program.opts(), ...opts });
 });
 
+const usersCmd = program.command("users").description("Manage the people in the Monday account");
+
+withWriteOptions(
+  usersCmd
+    .command("invite <email...>")
+    .description("Invite people to the account. Monday emails each one, and an invite may take a paid seat")
+    .option("--role <role>", "member, viewer, guest or admin", "member")
+    .option("--product <product>", "work_management, crm, dev, service, whiteboard, knowledge, forms or workflows", "work_management")
+    .option("--yes", "Do not ask for confirmation")
+).action(async (emails: string[], opts) => {
+  const { usersInviteCommand } = await import("./cli/commands/users.js");
+  await usersInviteCommand(emails, { ...program.opts(), ...opts });
+});
+
 program.parseAsync(process.argv).catch(async (error: unknown) => {
   const { resolveFormat } = await import("./cli/output.js");
   const { InterruptedError, safeErrorMessage } = await import("./errors.js");

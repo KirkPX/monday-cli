@@ -262,7 +262,7 @@ Confirm with `query { version { kind value } }`.
 | `increase_app_subscription_operations(increment_by: Int = 1, kind: String = "global")` | `AppSubscriptionOperationsCounter` | — | Increase operations counter |
 | `ingest_items(board_id: ID!, group_id: ID!, on_match: OnMatchInput)` | `UploadJobInit` | — | Initialize an ingest job for a board and group. Designed for ongoing integrations with ful |
 | `install_app(input: InstallAppInput!)` | `InstallAppResponse` | — | Installs an app on the current account. Requires account admin permission. |
-| `invite_users(emails: [String!]!, user_role: UserRole, product: Product)` | `InviteUsersResult` | — | Invite users to the account. |
+| `invite_users(emails: [String!]!, user_role: UserRole, product: Product)` | `InviteUsersResult` | `monday users invite` | Invite users to the account. |
 | `like_update(update_id: ID!, reaction_type: String)` | `Update` | — |  |
 | `move_item_to_board(board_id: ID!, columns_mapping: [ColumnMappingInput!], group_id: ID!, item_id: ID!, subitems_columns_mapping: [ColumnMappingInput!])` | `Item` | — | Move an item to a different board. |
 | `move_item_to_group(group_id: String!, item_id: ID)` | `Item` | — | Move an item to a different group. |

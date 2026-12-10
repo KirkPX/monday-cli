@@ -113,6 +113,31 @@ monday boards > boards.json   # JSON when redirected, with no flag
 | `monday move ITEM --to-group ID`, or `--to-board ID --group ID` | Move an item |
 | `monday archive ITEM` | Archive an item |
 | `monday webhooks list\|create\|delete` | Manage webhooks |
+| `monday users invite EMAIL... [--role R] [--product P]` | Invite people to the account (needs the `users:write` scope) |
+
+### Inviting people
+
+```bash
+monday users invite ann@example.com bob@example.com              # as members of work management
+monday users invite guest@example.com --role guest --dry-run     # show who would be invited
+monday users invite viewer@example.com --role viewer --product crm --yes
+```
+
+- `--role` is `member` (the default), `viewer`, `guest` or `admin`.
+- `--product` is `work_management` (the default, the main monday product), `crm`, `dev`,
+  `service`, `whiteboard`, `knowledge`, `forms` or `workflows`.
+- Before it invites, the command looks each address up. Anyone already in the account, active or
+  pending, is reported and not invited again. `--dry-run` stops after that check.
+- An invitation sends an email and can take a paid seat, so the command asks first. In a script,
+  pass `--yes`.
+- After the invite, it reads each person back and prints their ID, status and role. It reports
+  someone as invited only when Monday lists them. It exits 1 if anyone was not invited.
+- If an invitation email does not arrive, resend it from **Admin**, then **Users**, in Monday.
+
+The token needs the `users:write` scope, and the signed-in person must be allowed to invite in
+Monday. A token from `monday login --oauth` has the scope only if the Monday app has it. After the
+app adds it, run `monday login --oauth --force`. A personal API token has no scope list: an
+admin's token can invite.
 
 `gql` reaches everything else in Monday's API. [docs/api/public-api.md](docs/api/public-api.md) lists it.
 
@@ -137,8 +162,8 @@ Commands that change data:
 - refuse to run in read-only mode (`--read-only`, `MONDAY_READ_ONLY=1`, or `"readOnly": true` in the settings file)
 - support `--dry-run` to preview without changing anything
 
-Commands that remove something (`archive`, `webhooks delete`, a `gql` mutation that deletes) also
-ask for confirmation, or take `--yes` to skip the question. They never ask in `--json` or
+Commands that remove something (`archive`, `webhooks delete`, a `gql` mutation that deletes),
+and `users invite`, also ask for confirmation, or take `--yes` to skip the question. They never ask in `--json` or
 non-interactive mode: pass `--yes`.
 
 ## Troubleshooting
