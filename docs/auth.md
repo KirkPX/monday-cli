@@ -46,7 +46,7 @@ One-time setup in Monday, under **Developers**, then **My Apps**, then your app,
 
 1. Add `http://localhost:19837/callback` to **Redirect URLs**.
 2. Enable the scopes you need, such as `boards:write`, `docs:write`, `webhooks:write` and the
-   `*:read` scopes.
+   `*:read` scopes. `monday users invite` needs `users:write`.
 
 Then sign in. The CLI asks for the client ID at a terminal, or you can set it first:
 

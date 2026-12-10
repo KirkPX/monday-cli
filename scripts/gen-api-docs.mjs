@@ -34,6 +34,7 @@ const COVERED = {
   __schema: 'monday gql', __type: 'monday gql',
   items: 'monday items', next_items_page: 'monday items (pagination)', docs: 'monday docs',
   webhooks: 'monday webhooks', workspaces: 'monday boards --workspace', folders: 'monday docs',
+  invite_users: 'monday users invite',
   version: '—', versions: '—',
 };
 /* Root fields an audit actually needed but the CLI cannot reach. */

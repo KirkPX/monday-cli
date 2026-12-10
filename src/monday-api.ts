@@ -486,3 +486,51 @@ export async function deleteWebhook(client: ApiClient, webhookId: string): Promi
   );
   return delete_webhook;
 }
+
+// ── Users ─────────────────────────────────────────────────────────────────────
+
+/** A user as the invite command reads one. `kind` and `status` replaced is_admin, is_pending and the rest in 2026-10. */
+export type AccountUser = { id: string; name: string; email: string; kind: string; status: string };
+
+export type InviteResult = {
+  invited_users: Array<{ id: string; name: string; email: string }> | null;
+  errors: Array<{ message: string; code: string; email: string | null }> | null;
+};
+
+/**
+ * The users with these addresses, whatever their status. The `kind: all` argument
+ * of older versions is gone, so all three statuses are asked for by name: without
+ * them a pending invite could be missed, and invited a second time.
+ */
+export async function findUsersByEmail(client: ApiClient, emails: string[]): Promise<AccountUser[]> {
+  const { users } = await client.query<{ users: AccountUser[] | null }>(
+    `query ($emails: [String!], $limit: Int) {
+      users(emails: $emails, status: [ACTIVE, INACTIVE, PENDING], limit: $limit) {
+        id name email kind status
+      }
+    }`,
+    { emails, limit: Math.max(emails.length, 1) },
+    { operation: "look up users by email" }
+  );
+  return users ?? [];
+}
+
+/** Needs the OAuth scope `users:write`. Monday sends each person an invitation email. */
+export async function inviteUsers(
+  client: ApiClient,
+  emails: string[],
+  role: string,
+  product: string
+): Promise<InviteResult> {
+  const { invite_users } = await client.query<{ invite_users: InviteResult }>(
+    `mutation ($emails: [String!]!, $role: UserRole, $product: Product) {
+      invite_users(emails: $emails, user_role: $role, product: $product) {
+        invited_users { id name email }
+        errors { message code email }
+      }
+    }`,
+    { emails, role, product },
+    { operation: "invite users" }
+  );
+  return invite_users;
+}

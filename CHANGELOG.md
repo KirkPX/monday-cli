@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+**Added**
+
+- `monday users invite <email...>` invites people to the Monday account, as a member by default (`--role member|viewer|guest|admin`, `--product work_management|crm|...`). It first looks each address up and leaves out anyone already in the account. After the invite it reads each person back and reports their ID, status and role, and exits 1 if anyone was not invited. It asks before it sends, takes `--yes` and `--dry-run`, and refuses in read-only mode. The token needs the `users:write` scope: when it lacks it, the command says so and how to get a new token.
+
 **Changed**
 
 - `monday login --oauth` prints the client ID it uses when one is already saved, because it never asks for a saved ID again. When Monday refuses the sign-in (often only `invalid_request`), the message names that client ID, where it came from, and how to change it. Before, a wrong saved ID gave no clue.
