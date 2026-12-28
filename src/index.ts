@@ -1,6 +1,9 @@
 #!/usr/bin/env node
+import { createRequire } from "node:module";
 import { Command, Option } from "commander";
 import { parseDate, parseId, parseLimit, parseUserId } from "./cli/parse.js";
+
+const { version } = createRequire(import.meta.url)("../package.json") as { version: string };
 
 // Exit cleanly when the reader closes the pipe early (`monday doctor | head -1`).
 // Without this, the next write raises an uncaught EPIPE, and the CLI dies with a
@@ -35,7 +38,7 @@ program.configureOutput({
 program
   .name("monday")
   .description("Query and manage Monday.com boards, items and activity from the terminal.")
-  .version("2.0.5")
+  .version(version)
   .option("--json", "emit machine-readable JSON")
   .option("--read-only", "refuse any command that would change remote data")
   .option("--verbose", "emit diagnostic details")

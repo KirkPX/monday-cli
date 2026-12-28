@@ -101,7 +101,7 @@ async function loginStatus(opts: LoginOpts): Promise<void> {
 function signIn(opts: LoginOpts, account: string): Promise<Verified> {
   if (opts.token) return verify(opts.token, account);
   const clientId = oauthClientId();
-  if (opts.oauth || (clientId && !opts.paste)) return oauthLogin(clientId, account);
+  if (opts.oauth || (clientId && !opts.paste)) return oauthLogin(clientId, account, opts);
   if (opts.paste || !canUseBrowser()) return pasteLogin(account);
   return runBrowserLogin<Verified>({ accept: (credential) => verify(credential, account) });
 }
@@ -128,7 +128,7 @@ async function pasteLogin(account: string): Promise<Verified> {
   return await verify(credential, account);
 }
 
-async function oauthLogin(savedClientId: string | undefined, account: string): Promise<Verified> {
+async function oauthLogin(savedClientId: string | undefined, account: string, opts: LoginOpts): Promise<Verified> {
   // Someone whose account lets only admins create tokens signs in through the
   // company's Monday app. Ask for its client ID at a terminal, so one command does it.
   const askedClientId = savedClientId ? undefined : await askClientId();
@@ -143,7 +143,7 @@ async function oauthLogin(savedClientId: string | undefined, account: string): P
   // client ID is not a secret: it travels in the sign-in address in the browser.
   const source = clientIdSource(askedClientId);
   if (savedClientId) {
-    console.error(pc.dim(`Using the Monday app client ID ${clientId} (${source}).`));
+    reporter(opts).warn(pc.dim(`Using the Monday app client ID ${clientId} (${source}).`));
   }
   const store = getCredentialStore();
   const known =

@@ -5,10 +5,19 @@
 
 Query and manage Monday.com boards, items and activity from the terminal.
 
+```bash
+monday boards --search "Launch"                  # find a board
+monday items 1234567890 --limit 20               # list its items
+monday activity 1234567890 --from 2026-01-01     # who changed what, and when
+monday gql '{ me { name } }'                     # any other GraphQL query
+```
+
 Runs on macOS, Windows and Linux. Output is readable at a terminal and JSON in a pipe,
 every write can be previewed or blocked, and your token stays in the OS keychain.
 
-This is not the `monday-cli` package on npm, or a product of monday.com.
+Unofficial: this project is not affiliated with monday.com, and it is not the `monday-cli`
+package on npm. Automated tests run on macOS, Windows and Linux, but nobody has tried it on a real Windows
+computer yet.
 
 ## Install
 
