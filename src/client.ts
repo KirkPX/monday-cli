@@ -110,8 +110,8 @@ export class ApiClient {
         return { status: response.status, data: data as T | null };
       }
 
-      if (isRetryable(response.status, method, safeToReplay) && attempt < this.maxRetries) {
-        const delayMs = retryDelayMs(response, attempt, this.retryBaseDelayMs, data);
+      const delayMs = retryDelayMs(response, attempt, this.retryBaseDelayMs, data);
+      if (isRetryable(response.status, method, safeToReplay) && attempt < this.maxRetries && delayMs <= MAX_RETRY_WAIT_MS) {
         this.onRetry?.({
           attempt,
           maxRetries: this.maxRetries,
@@ -370,6 +370,12 @@ function graphQLFailure(errors: GraphQLError[], operation: string, apiKey: strin
     safeDetail: extractSafeDetail({ errors }, apiKey),
   });
 }
+
+/**
+ * The longest wait before a retry. A service can ask for an hour. Sleeping that long
+ * looks like a hang, so the command stops and reports the refusal instead.
+ */
+const MAX_RETRY_WAIT_MS = 60_000;
 
 /**
  * Retry-After wins: the server is saying when it will be ready. Otherwise back off
