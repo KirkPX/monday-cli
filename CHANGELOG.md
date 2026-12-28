@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1
+
+- Install and update with one line, with no Git and no build. See the README.
+- Error messages hide sign-in tokens and keys, as well as a password inside an address.
+- `monday auth --login --api-key -` reads the key from standard input, so it stays out of shell history.
+
 ## 2.1.0
 
 **Added**
