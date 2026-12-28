@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.2
+
+- Update the library that keeps your sign-in in the system keychain.
+
 ## 2.1.1
 
 - Install and update with one line, with no Git and no build. See the README.
